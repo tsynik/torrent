@@ -369,13 +369,8 @@ func (cl *Client) NewAnacrolixDhtServer(conn net.PacketConn) (s *dht.Server, err
 	}
 	s, err = dht.NewServer(&cfg)
 	if err == nil {
-		go func() {
-			ts, err := s.Bootstrap()
-			if err != nil {
-				cl.logger.Levelf(log.Error, "error bootstrapping dht: %s", err)
-			}
-			log.Fstr("%v completed bootstrap (%v)", s, ts).AddValues(s, ts).Log(cl.logger)
-		}()
+		// Bootstraps the server, then keeps its routing table populated until the server is closed.
+		go s.TableMaintainer()
 	}
 	return
 }
